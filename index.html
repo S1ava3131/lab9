@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лабораторная работа №9 - Регулярные выражения</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .form-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        input[type="text"]:focus {
+            border-color: #4CAF50;
+            outline: none;
+        }
+        input[type="submit"] {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            margin-top: 10px;
+        }
+        input[type="submit"]:hover {
+            background-color: #45a049;
+        }
+        .required {
+            color: red;
+        }
+        .example {
+            font-size: 12px;
+            color: #666;
+            margin-top: -10px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h2>Форма регистрации</h2>
+        <form id="regForm" onsubmit="CheckData(); return false;">
+            <label for="uname">Имя пользователя <span class="required">*</span></label>
+            <input type="text" id="uname" name="uname" placeholder="Введите ваше имя">
+            
+            <label for="email">Email адрес <span class="required">*</span></label>
+            <input type="text" id="email" name="email" placeholder="example@mail.ru">
+            <div class="example">Пример: user@example.com</div>
+            
+            <label for="phone">Номер телефона <span class="required">*</span></label>
+            <input type="text" id="phone" name="phone" placeholder="+7(123)456-78-90">
+            <div class="example">Пример: +7(912)345-67-89 или 8-912-345-67-89</div>
+            
+            <input type="submit" value="Отправить данные">
+        </form>
+    </div>
+
+    <script>
+        function CheckData() {
+            // Получаем значения полей
+            let uname = document.getElementById("uname").value.trim();
+            let email = document.getElementById("email").value.trim();
+            let phone = document.getElementById("phone").value.trim();
+
+            // Проверка на пустые поля
+            if (uname.length === 0 || email.length === 0 || phone.length === 0) {
+                alert("❌ Все поля обязательны для заполнения!");
+                return false;
+            }
+
+            // Регулярное выражение для проверки email
+            let emailPattern = /^[.\-_A-Za-z0-9]+?@[.\-A-Za-z0-9]+?\.[A-Za-z0-9]{2,6}$/;
+            if (!emailPattern.test(email)) {
+                alert("❌ Некорректный email адрес!\n\nПравильный формат: user@example.com");
+                return false;
+            }
+
+            // Регулярное выражение для проверки номера телефона
+            let phonePattern = /^(\+7|8)[\-\s]?\(?\d{3}\)?[\-\s]?\d{3}[\-\s]?\d{2}[\-\s]?\d{2}$/;
+            if (!phonePattern.test(phone)) {
+                alert("❌ Некорректный номер телефона!\n\nДопустимые форматы:\n+7(912)345-67-89\n8-912-345-67-89\n+7 912 345 67 89");
+                return false;
+            }
+
+            // Если все проверки пройдены - подтверждаем отправку
+            let ans = confirm("✅ Все данные введены корректно!\n\nВы уверены, что хотите отправить введенные данные?");
+            if (ans) {
+                alert("📨 Данные успешно отправлены!\n\nВ реальном приложении здесь происходила бы отправка на сервер.");
+                // document.getElementById("regForm").submit(); // Раскомментировать для реальной отправки
+                return true;
+            }
+            
+            return false;
+        }
+
+        // Дополнительная функция для демонстрации работы регулярных выражений
+        function testRegularExpressions() {
+            console.log("=== Тестирование регулярных выражений ===");
+            
+            // Тестовые данные для email
+            let emailPattern = /^[.\-_A-Za-z0-9]+?@[.\-A-Za-z0-9]+?\.[A-Za-z0-9]{2,6}$/;
+            let testEmails = [
+                "user@example.com",
+                "test.user@mail.ru",
+                "user-name@domain.org",
+                "invalid.email",
+                "user@.com",
+                "@domain.com"
+            ];
+            
+            console.log("Проверка email:");
+            testEmails.forEach(email => {
+                console.log(`${email} -> ${emailPattern.test(email)}`);
+            });
+            
+            // Тестовые данные для телефона
+            let phonePattern = /^(\+7|8)[\-\s]?\(?\d{3}\)?[\-\s]?\d{3}[\-\s]?\d{2}[\-\s]?\d{2}$/;
+            let testPhones = [
+                "+7(912)345-67-89",
+                "8-912-345-67-89",
+                "+7 912 345 67 89",
+                "89123456789",
+                "1234567890",
+                "+7(912)345-678"
+            ];
+            
+            console.log("Проверка телефонов:");
+            testPhones.forEach(phone => {
+                console.log(`${phone} -> ${phonePattern.test(phone)}`);
+            });
+        }
+        
+        // Запускаем тестирование при загрузке страницы (можно убрать)
+        window.onload = testRegularExpressions;
+    </script>
+</body>
+</html>
